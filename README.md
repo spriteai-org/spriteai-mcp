@@ -82,7 +82,7 @@ codex mcp add spriteai --url https://spriteai.io/api/mcp --bearer-token-env-var 
 }
 ```
 
-For other clients and API-key setups, see [spriteai.io/agents.md](https://spriteai.io/agents.md). Clients without remote server support can use the `mcp-remote` bridge.
+For other clients and API-key setups, see [connection guide](https://spriteai.io/agents). Clients without remote server support can use the `mcp-remote` bridge.
 
 ## Get a quote before you spend anything
 
@@ -108,7 +108,7 @@ Failed runs refund their credits, and a retried request with the same `operation
 | "I have a Godot 4 top-down RPG with gray boxes. Make a 32×32 pixel hero with a 4-direction walk and idle, and wire it into `AnimatedSprite2D`." | `create_character` → `make_views` → `animate` → `export_sheet` with the Godot 4 preset (`SpriteFrames .tres`) |
 | "Turn `hero.png` into an 8-direction walk and attack sheet with atlas JSON for Unity." | Uploads your image for free, draws the missing directions, animates both moves and exports a sliced sheet. Left-facing directions are mirrored at no cost. |
 | "Make an RPG Maker MZ walk sheet, face set and side-view battler for this character." | Exports the `$`-prefixed 3×4 48×48 walk sheet, 4×2 144×144 face set and 9×6 64×64 SV battler |
-| "Give the same 25 NPCs a walk and idle." | `estimate_batch` prices characters × moves × directions for free. Starting a batch requires a subscription or a one-time credit pack. |
+| "Give the same 25 NPCs a walk and idle." | `estimate_batch` prices characters × moves × directions for free. Starting a batch requires a paid plan or a one-time pack of $5 or more. |
 | "A 16×16 grass-and-dirt autotile set for Godot 4 and Tiled." | `create_tileset` and `export_world_asset` (47-tile blob or 16-tile corner sets, TileSet `.tres`, Tiled `.tsx`) |
 | "24 inventory icons in the same style as my hero." | `create_items` draws up to 24 items in one look, or one 3×3 sheet of 9 |
 | "Matching 9-slice dialogue panels and a looping parallax sky." | `create_ui_kit`, `create_background` |
@@ -118,7 +118,9 @@ Character consistency: each character keeps its looks, approved direction views 
 
 ## Tools
 
-**Free (no credits):** `list_options`, `list_styles`, `estimate_cost`, `estimate_batch`, `get_account`, `list_characters`, `get_character`, `upload_character`, `request_upload_url`, `approve_view`, `list_motions`, `create_motion`, `get_animation`, `export_sheet`, `save_to_project`, `list_items`, `export_world_asset`, `get_job`, `list_jobs`, `get_batch`
+The hosted server exposes **33 tools**. If a frame repair changes a pose you wanted to keep, call `use_version` to switch the clip back before previewing or exporting it. This is a free write that preserves the other versions.
+
+**Free (no credits):** `list_options`, `list_styles`, `estimate_cost`, `estimate_batch`, `get_account`, `list_characters`, `get_character`, `upload_character`, `request_upload_url`, `approve_view`, `list_motions`, `create_motion`, `get_animation`, `use_version`, `export_sheet`, `save_to_project`, `list_items`, `export_world_asset`, `get_job`, `list_jobs`, `get_batch`
 
 **Credits (quote first):** `create_character`, `add_look`, `make_views`, `animate`, `fix_frame`, `create_items`, `create_tileset`, `create_texture`, `create_background`, `create_ui_kit`, `start_batch`, `resume_batch`
 
@@ -132,18 +134,20 @@ Recommended call order: `list_options` → `list_characters` (reuse before you c
 | Character design pack (4 options in one run) | 6 | 8 |
 | Single direction view, outfit or single-frame fix | 4 | 8 |
 | UI kit | 4 | 6 |
-| Animation, per drawn direction (2–16 frames) | 5 | 8 |
+| Animation, per drawn direction (2–12 illustrated frames or 2–16 pixel frames) | 5 | 8 |
 | Mirrored direction, re-export, uploaded sprite | 0 | 0 |
 
 Direction view packs from your base character: 4 views for 8 credits, or 8 views for 10 credits. Synced WAV sound effects add 3 credits per move. Live tool schemas and current prices are always published at [`/api/v1/tools`](https://spriteai.io/api/v1/tools) and [`/api/v1/options`](https://spriteai.io/api/v1/options).
 
-The $0 Free plan includes permanent royalty-free commercial game rights (no attribution required) and a private workspace by default. These rights apply worldwide on every plan. Free accounts get 30 welcome credits, 20 credits a month and daily check-in credits. No card is required.
+Free includes **15 welcome credits once**, including the 5 you can try before signing in. Daily check-ins add up to 20 credits each week. Each check-in award lasts seven days. Use `get_account` to see your remaining balance before quoting a job.
 
-Multi-character Batch requires a paid subscription or a one-time credit pack ($5 or more). Either purchase also skips the 10-second free wait. Monthly subscriptions start at $12 (Starter, 400 credits). Pro costs $29 for 1,800 credits and Studio costs $79 for 6,400 credits. One-time packs start at $5 for 50 credits that never expire. See [pricing](https://spriteai.io/pricing) and the [terms](https://spriteai.io/terms).
+All plans include a private workspace by default and permanent, royalty-free commercial use without attribution. A one-time pack of **$5 or more** gives you credits that never expire and permanently unlocks Pro quality, longer animations (up to 12 frames for illustrations or 16 for pixel art), and multi-character Batch. It also removes the 10-second Free wait for good. See [pricing](https://spriteai.io/pricing) and the [terms](https://spriteai.io/terms).
 
 ## Exports
 
 Transparent PNG sprite sheets, strips and frames, GIF, TexturePacker-style atlas JSON, native Aseprite JSON with animation tags in `meta.frameTags`, Sparrow XML (FNF / HaxeFlixel), Unity `.spriteai` + PNG with the [Unity importer](https://github.com/spriteai-org/spriteai-unity-importer), Godot 4 `SpriteFrames` / TileSet / Theme `.tres` and Parallax2D `.tscn`, RPG Maker MZ/MV/VX Ace/XP sheets, and Tiled `.tsx` / `.tmj`. Pixel cells: 16, 32, 48, 64, 96 or 128 px.
+
+To test your importer before spending credits, download an animation from [Honeybell Seaside Farm](https://spriteai.io/free-sprite-sheets). The three CC0 kits have 237 gallery entries, including 17 WAV effects you can audition in the browser.
 
 ## Which SpriteAI is this?
 
