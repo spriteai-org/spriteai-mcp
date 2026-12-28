@@ -1,11 +1,11 @@
 # SpriteAI.io MCP Server
 
-**AI sprite generator MCP server for Claude Code, Cursor, Codex and any MCP client.** Ask your coding agent for true pixel art (16–128 px grid), multi-direction animated sprite sheets, tilesets, items and UI kits. It checks the credit cost first, generates the assets and writes the import files for Godot 4, Unity, Phaser, GameMaker or RPG Maker MZ.
+SpriteAI.io provides a hosted MCP server for making 2D game assets. A compatible client can request an estimate, generate sprite sheets and download engine files. The client needs your permission to write to your project. This repository contains documentation and client configuration examples.
 
 - **Endpoint:** `https://spriteai.io/api/mcp` (remote, Streamable HTTP, nothing to install)
 - **Sign-in:** browser OAuth, or `Authorization: Bearer <key>` with a read-only or generate key from [spriteai.io/account/api](https://spriteai.io/account/api)
-- **Plans:** works on every plan, Free included. Same characters, credits and exports as the web studio.
-- **No surprise spend:** `estimate_cost` and `dry_run: true` price any job for free before anything runs. A retried request with the same `operation_id` is never charged twice, and failed runs refund their credits.
+- **Access:** Free includes MCP access. Check `get_account` for the current workspace’s credits and features.
+- **Costs:** Start with read-only access and `estimate_cost` or `estimate_batch`. A quote does not authorize a run. With generation enabled, set `max_credits` per operation and track the remaining task budget across calls.
 
 [Setup guide](https://spriteai.io/agents) · [Tool schemas](https://spriteai.io/api/v1/tools) · [Live prices](https://spriteai.io/api/v1/options) · [REST API](https://spriteai.io/developers) · [Engine import guides](https://spriteai.io/docs/engines) · [Pricing](https://spriteai.io/pricing)
 
@@ -28,6 +28,14 @@ git clone https://github.com/spriteai-org/spriteai-skill ~/.claude/skills/sprite
 The skill helps your agent estimate costs and import assets. Follow the instructions for your client below to connect the hosted MCP server.
 
 ### Claude Code
+
+For OAuth, run this in a project you trust and finish sign-in from `/mcp` in Claude Code:
+
+```bash
+claude mcp add --transport http --scope local spriteai https://spriteai.io/api/mcp
+```
+
+If you prefer an API key, use the alternative below instead of registering a second server.
 
 Set `SPRITEAI_API_KEY` in your local environment before starting Claude Code. Add this to the project’s `.mcp.json`, then approve `spriteai` in Claude Code.
 
@@ -86,29 +94,29 @@ For other clients and API-key setups, see [connection guide](https://spriteai.io
 
 ## Get a quote before you spend anything
 
-Four levels. Only the last one spends credits.
+Public discovery needs no sign-in. Quotes require account access. Generation can spend the same credits as the web studio.
 
 | Level | Sign-in | What you get |
 |---|---|---|
 | Public | none | Every tool's input schema at [`/api/v1/tools`](https://spriteai.io/api/v1/tools) and current credit prices at [`/api/v1/options`](https://spriteai.io/api/v1/options) |
 | Read-only | OAuth or a read-only key | `get_account` (plan and balance), `list_characters`, `get_character`, `list_options` |
-| Quote | OAuth or a read-only key | `estimate_cost` prices any paid call with the exact arguments you would send. `estimate_batch` prices a whole cast. Nothing runs. |
-| Generate | OAuth or a generate key | The paid tools. Pass `dry_run: true` first to get the same quote from the tool itself. |
+| Quote | OAuth with read access or a read-only key | Use `estimate_cost` for a single call or `estimate_batch` for a batch. Check `goal.credits` and quote any missing views in `goal.prepare` before animating. |
+| Generate | OAuth with generation access or a generate key | Use `dry_run: true` for a preview. Omitting it can spend credits. Have the user approve the total before starting. |
 
 Example prompt for your agent:
 
 > Call get_account, then price a 32×32 pixel hero with a 4-direction walk and idle for Godot 4 using estimate_cost. Don't generate anything yet.
 
-Failed runs refund their credits, and a retried request with the same `operation_id` is never charged twice.
+After a timeout, check the job and reuse the original `operation_id` and arguments for a retry. A different ID can start a new job. Reconcile returned credits and partial deliveries before retrying failed work.
 
 ## What you can ask for
 
 | You ask your agent | What it does |
 |---|---|
-| "I have a Godot 4 top-down RPG with gray boxes. Make a 32×32 pixel hero with a 4-direction walk and idle, and wire it into `AnimatedSprite2D`." | `create_character` → `make_views` → `animate` → `export_sheet` with the Godot 4 preset (`SpriteFrames .tres`) |
-| "Turn `hero.png` into an 8-direction walk and attack sheet with atlas JSON for Unity." | Uploads your image for free, draws the missing directions, animates both moves and exports a sliced sheet. Left-facing directions are mirrored at no cost. |
+| "Give a Godot 4 hero a four-direction walk and idle." | Quote the design and missing views. After approval, create the character and prepare the views. Review them, quote and run each motion, then use `export_sheet` for Godot 4 (`SpriteFrames .tres`). |
+| "Turn `hero.png` into an 8-direction walk and attack sheet with atlas JSON for Unity." | Upload the original for free. Quote missing views and each motion. Mirrored directions are free. For asymmetric gear, set `mirror: false`, review both sides and recheck the price. |
 | "Make an RPG Maker MZ walk sheet, face set and side-view battler for this character." | Exports the `$`-prefixed 3×4 48×48 walk sheet, 4×2 144×144 face set and 9×6 64×64 SV battler |
-| "Give the same 25 NPCs a walk and idle." | `estimate_batch` prices characters × moves × directions for free. Starting a batch requires a paid plan or a one-time pack of $5 or more. |
+| "Quote a walk and idle for three NPCs, one facing each." | Use `estimate_batch` for 3 × 2 × 1 = 6 combinations. Check `workflow.batch.maxCombinations` in options (currently 24) and `batchAllowed` in `get_account` before starting. See [subscription requirements](https://spriteai.io/pricing.md). |
 | "A 16×16 grass-and-dirt autotile set for Godot 4 and Tiled." | `create_tileset` and `export_world_asset` (47-tile blob or 16-tile corner sets, TileSet `.tres`, Tiled `.tsx`) |
 | "24 inventory icons in the same style as my hero." | `create_items` draws up to 24 items in one look, or one 3×3 sheet of 9 |
 | "Matching 9-slice dialogue panels and a looping parallax sky." | `create_ui_kit`, `create_background` |
@@ -124,30 +132,46 @@ The hosted server exposes **33 tools**. If a frame repair changes a pose you wan
 
 **Credits (quote first):** `create_character`, `add_look`, `make_views`, `animate`, `fix_frame`, `create_items`, `create_tileset`, `create_texture`, `create_background`, `create_ui_kit`, `start_batch`, `resume_batch`
 
-Recommended call order: `list_options` → `list_characters` (reuse before you create) → `estimate_cost` → `make_views` and `approve_view` → `animate` (wait with `wait_seconds` or poll `get_job`) → `export_sheet` for your engine.
+Check `get_account`, `list_options` and `list_characters` first. Quote each paid step, including direction preparation, then use the approved limit for that step. Review new views with `approve_view` and recheck the animation quote. Poll `get_job` before using `export_sheet`. Free writes can still change a project. API and MCP exports have a separate daily allowance.
 
 ## Prices (credits)
 
+See [pricing.md](https://spriteai.io/pricing.md) for the complete table. First call the free quote tool for your actual inputs.
+
 | Job | Fast | Pro |
 |---|---:|---:|
-| Character design (1 image), item, tileset, texture or background | 3 | 6 |
+| One design, item, tileset, texture or single background image | 3 | 6 |
 | Character design pack (4 options in one run) | 6 | 8 |
 | Single direction view, outfit or single-frame fix | 4 | 8 |
 | UI kit | 4 | 6 |
-| Animation, per drawn direction (2–12 illustrated frames or 2–16 pixel frames) | 5 | 8 |
+| Animation per drawn direction, subject to plan limits | 5 | 8 |
 | Mirrored direction, re-export, uploaded sprite | 0 | 0 |
 
-Direction view packs from your base character: 4 views for 8 credits, or 8 views for 10 credits. Synced WAV sound effects add 3 credits per move. Live tool schemas and current prices are always published at [`/api/v1/tools`](https://spriteai.io/api/v1/tools) and [`/api/v1/options`](https://spriteai.io/api/v1/options).
+An eight-direction move with three mirrored directions costs 25 credits on Fast or 40 on Pro. Frame-synced sound adds 3 credits per move. The [tool schemas](https://spriteai.io/api/v1/tools) describe the inputs.
 
-Free includes **15 welcome credits once**, including the 5 you can try before signing in. Daily check-ins add up to 20 credits each week. Each check-in award lasts seven days. Use `get_account` to see your remaining balance before quoting a job.
+- **Free ($0):** 15 welcome credits, including up to 5 usable on the web before sign-in. Daily check-ins earn up to 20 credits per week. Each check-in award lasts seven days. Free runs one move at a time at Fast quality, with up to 9 frames and a 10-second wait. All plans include commercial use without attribution, a private workspace and engine exports.
+- **Subscriptions:** Starter is $12/month or $96 billed annually ($8/month equivalent). Every subscription adds Pro quality, up to 12 frames for illustrations or 16 for pixel art, multiple moves per run and Batch, and removes the 10-second wait. Only Pro and Studio include priority queuing. Annual plans grant credits monthly.
+- **One-time credit packs:** Mini adds 50 credits for $5. Pack credits never expire and are used after plan credits. A pack adds credits only. It does not change your plan, queue, quality, frame limit, moves per run or Batch access.
 
-All plans include a private workspace by default and permanent, royalty-free commercial use without attribution. A one-time pack of **$5 or more** gives you credits that never expire and permanently unlocks Pro quality, longer animations (up to 12 frames for illustrations or 16 for pixel art), and multi-character Batch. It also removes the 10-second Free wait for good. See [pricing](https://spriteai.io/pricing) and the [terms](https://spriteai.io/terms).
+See [current pricing](https://spriteai.io/pricing.md) for plan allowances and Stripe Checkout options. Check `get_account` before relying on a feature. Free includes a 100-export daily limit across the API and MCP. Browser studio downloads do not count toward that limit.
+
+### Try a cost estimate in Claude
+
+With SpriteAI.io connected through OAuth or a read-only key, ask Claude:
+
+> I have one existing character. Use `list_characters` to find it, then call `estimate_cost` for a single Fast walk animation facing right. Show the input, the credit quote and any plan limits. Do not generate, buy credits or modify anything.
+
+The estimate itself costs **0 credits**. One drawn direction at Fast costs **5 credits** if generated, with no extras. If you have no saved character, use a demo from the [engine guide](https://spriteai.io/docs/engines) to test import separately. Only start generation after checking the quote and getting approval.
 
 ## Exports
 
 Transparent PNG sprite sheets, strips and frames, GIF, TexturePacker-style atlas JSON, native Aseprite JSON with animation tags in `meta.frameTags`, Sparrow XML (FNF / HaxeFlixel), Unity `.spriteai` + PNG with the [Unity importer](https://github.com/spriteai-org/spriteai-unity-importer), Godot 4 `SpriteFrames` / TileSet / Theme `.tres` and Parallax2D `.tscn`, RPG Maker MZ/MV/VX Ace/XP sheets, and Tiled `.tsx` / `.tmj`. Pixel cells: 16, 32, 48, 64, 96 or 128 px.
 
-To test your importer before spending credits, download an animation from [Honeybell Seaside Farm](https://spriteai.io/free-sprite-sheets). The three CC0 kits have 237 gallery entries, including 17 WAV effects you can audition in the browser.
+Try the [CC0 Pixel Wren ZIP](https://spriteai.io/free/packs/pixel-wren.zip) before spending credits. Its walk uses eight 100 ms frames. The [open-source Godot and RPG Maker MZ tests](https://github.com/spriteai-org/godot-rpg-maker-mz-sprite-sheet-examples) use a deliberately different 820 ms Godot loop. The [browser editor](https://spriteai.io/pixel-editor) can open and export the native `.aseprite` fixture.
+
+### Import a walk cycle in Godot 4
+
+Download the [free character sheets](https://spriteai.io/free-sprite-sheets) and open the Pixel Wren pack. Copy the eight-frame walk PNG into your Godot project. Add an `AnimatedSprite2D` node, create a `SpriteFrames` resource, then choose **Add frames from a sprite sheet**. Set 8 columns, 1 row, select the eight cells from left to right and play the loop at 10 fps. You should see an 800 ms walk cycle. This import uses no generation credits.
 
 ## Which SpriteAI is this?
 
@@ -155,7 +179,7 @@ This server is **SpriteAI.io**, which runs only at [spriteai.io](https://spritea
 
 ## Privacy
 
-SpriteAI.io does not train AI models on your uploads or generated art and never publishes your runs to a public gallery.
+SpriteAI.io does not use your uploads, prompts or results for model training. Hosted generation sends prompts and reference images to providers for processing. See the [privacy policy](https://spriteai.io/privacy).
 
 ## Links
 
