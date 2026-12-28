@@ -116,7 +116,7 @@ After a timeout, check the job and reuse the original `operation_id` and argumen
 | "Give a Godot 4 hero a four-direction walk and idle." | Quote the design and missing views. After approval, create the character and prepare the views. Review them, quote and run each motion, then use `export_sheet` for Godot 4 (`SpriteFrames .tres`). |
 | "Turn `hero.png` into an 8-direction walk and attack sheet with atlas JSON for Unity." | Upload the original for free. Quote missing views and each motion. Mirrored directions are free. For asymmetric gear, set `mirror: false`, review both sides and recheck the price. |
 | "Make an RPG Maker MZ walk sheet, face set and side-view battler for this character." | Exports the `$`-prefixed 3×4 48×48 walk sheet, 4×2 144×144 face set and 9×6 64×64 SV battler |
-| "Quote a walk and idle for three NPCs, one facing each." | Use `estimate_batch` for 3 × 2 × 1 = 6 combinations. Check `workflow.batch.maxCombinations` in options (currently 24) and `batchAllowed` in `get_account` before starting. See [subscription requirements](https://spriteai.io/pricing.md). |
+| "Quote a walk and idle for three NPCs, one facing each." | Use `estimate_batch` for 3 × 2 × 1 = 6 combinations. Check `workflow.batch.maxCombinations` in options and `batchAllowed` in `get_account` before starting. See [subscription requirements](https://spriteai.io/pricing). |
 | "A 16×16 grass-and-dirt autotile set for Godot 4 and Tiled." | `create_tileset` and `export_world_asset` (47-tile blob or 16-tile corner sets, TileSet `.tres`, Tiled `.tsx`) |
 | "24 inventory icons in the same style as my hero." | `create_items` draws up to 24 items in one look, or one 3×3 sheet of 9 |
 | "Matching 9-slice dialogue panels and a looping parallax sky." | `create_ui_kit`, `create_background` |
@@ -136,24 +136,17 @@ Check `get_account`, `list_options` and `list_characters` first. Quote each paid
 
 ## Prices (credits)
 
-See [pricing.md](https://spriteai.io/pricing.md) for the complete table. First call the free quote tool for your actual inputs.
+Use `estimate_cost` for one job or `estimate_batch` for a group of characters. Both quotes are free. Check `batchAllowed` in `get_account` before starting a batch job.
 
-| Job | Fast | Pro |
-|---|---:|---:|
-| One design, item, tileset, texture or single background image | 3 | 6 |
-| Character design pack (4 options in one run) | 6 | 8 |
-| Single direction view, outfit or single-frame fix | 4 | 8 |
-| UI kit | 4 | 6 |
-| Animation per drawn direction, subject to plan limits | 5 | 8 |
-| Mirrored direction, re-export, uploaded sprite | 0 | 0 |
+For an eight-direction walk with three mirrored directions, you pay for five drawn directions. Include any missing reference views and optional sound effects in the quote. See the [tool schemas](https://spriteai.io/api/v1/tools) for inputs.
 
-An eight-direction move with three mirrored directions costs 25 credits on Fast or 40 on Pro. Frame-synced sound adds 3 credits per move. The [tool schemas](https://spriteai.io/api/v1/tools) describe the inputs.
+- **Free** includes MCP access. You can animate one move per run at Fast quality. You get welcome credits once. Daily check-in credits expire after seven days.
+- **One-time credit packs** add credits that never expire. Pack credits are spent last. Buying a pack leaves your plan and its limits unchanged, including any wait before a run.
+- **An active subscription** is required for Pro quality, longer animations, multiple moves per run and multi-character Batch.
 
-- **Free ($0):** 15 welcome credits, including up to 5 usable on the web before sign-in. Daily check-ins earn up to 20 credits per week. Each check-in award lasts seven days. Free runs one move at a time at Fast quality, with up to 9 frames and a 10-second wait. All plans include commercial use without attribution, a private workspace and engine exports.
-- **Subscriptions:** Starter is $12/month or $96 billed annually ($8/month equivalent). Every subscription adds Pro quality, up to 12 frames for illustrations or 16 for pixel art, multiple moves per run and Batch, and removes the 10-second wait. Only Pro and Studio include priority queuing. Annual plans grant credits monthly.
-- **One-time credit packs:** Mini adds 50 credits for $5. Pack credits never expire and are used after plan credits. A pack adds credits only. It does not change your plan, queue, quality, frame limit, moves per run or Batch access.
+See [SpriteAI.io pricing](https://spriteai.io/pricing) for current prices, credit allowances and plan limits. Check your workspace with `get_account` before starting a job. API and MCP exports share a daily limit. Downloads in the web studio do not count toward it.
 
-See [current pricing](https://spriteai.io/pricing.md) for plan allowances and Stripe Checkout options. Check `get_account` before relying on a feature. Free includes a 100-export daily limit across the API and MCP. Browser studio downloads do not count toward that limit.
+You can sell games made with assets generated on any plan, including Free. Under the [SpriteAI.io terms](https://spriteai.io/terms), commercial rights are permanent, worldwide and royalty-free. No attribution is required. You need the rights to any source art you upload.
 
 ### Try a cost estimate in Claude
 
@@ -161,7 +154,7 @@ With SpriteAI.io connected through OAuth or a read-only key, ask Claude:
 
 > I have one existing character. Use `list_characters` to find it, then call `estimate_cost` for a single Fast walk animation facing right. Show the input, the credit quote and any plan limits. Do not generate, buy credits or modify anything.
 
-The estimate itself costs **0 credits**. One drawn direction at Fast costs **5 credits** if generated, with no extras. If you have no saved character, use a demo from the [engine guide](https://spriteai.io/docs/engines) to test import separately. Only start generation after checking the quote and getting approval.
+The estimate is free. If you have no saved character, use a demo from the [engine guide](https://spriteai.io/docs/engines) to test import separately. Only start generation after checking the quote and getting approval.
 
 ## Exports
 
