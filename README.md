@@ -29,15 +29,16 @@ The skill helps your agent estimate costs and import assets. Follow the instruct
 
 ### Claude Code
 
-For OAuth, run this in a project you trust and finish sign-in from `/mcp` in Claude Code:
+Run both lines in your terminal. The second opens the SpriteAI.io sign-in in your browser:
 
 ```bash
-claude mcp add --transport http --scope local spriteai https://spriteai.io/api/mcp
+claude mcp add --transport http --scope user spriteai https://spriteai.io/api/mcp
+claude mcp login spriteai
 ```
 
-If you prefer an API key, use the alternative below instead of registering a second server.
+If you prefer an API key, use the alternative below instead of registering a second server. A key turns browser sign-in off.
 
-Set `SPRITEAI_API_KEY` in your local environment before starting Claude Code. Add this to the project’s `.mcp.json`, then approve `spriteai` in Claude Code.
+Set `SPRITEAI_KEY` in your local environment before starting Claude Code. Add this to the project’s `.mcp.json`, then approve `spriteai` in Claude Code.
 
 ```json
 {
@@ -45,7 +46,7 @@ Set `SPRITEAI_API_KEY` in your local environment before starting Claude Code. Ad
     "spriteai": {
       "type": "http",
       "url": "https://spriteai.io/api/mcp",
-      "headers": { "Authorization": "Bearer ${SPRITEAI_API_KEY}" }
+      "headers": { "Authorization": "Bearer ${SPRITEAI_KEY}" }
     }
   }
 }
@@ -57,26 +58,29 @@ Settings → Connectors → **Add custom connector**. Name it `SpriteAI.io`, pas
 
 ### Cursor
 
-`.cursor/mcp.json` (or `~/.cursor/mcp.json` for every project). Set `SPRITEAI_API_KEY` in Cursor’s environment before starting the editor.
+`.cursor/mcp.json` (or `~/.cursor/mcp.json` for every project). Then open Cursor Settings → MCP and sign in through your browser.
 
 ```json
 {
   "mcpServers": {
     "spriteai": {
-      "url": "https://spriteai.io/api/mcp",
-      "headers": { "Authorization": "Bearer ${env:SPRITEAI_API_KEY}" }
+      "url": "https://spriteai.io/api/mcp"
     }
   }
 }
 ```
 
+If you prefer an API key, set `SPRITEAI_KEY` in Cursor’s environment before starting the editor and add `"headers": { "Authorization": "Bearer ${env:SPRITEAI_KEY}" }` after `url`. A key turns browser sign-in off.
+
 ### Codex
 
-Set `SPRITEAI_API_KEY` in your local environment before starting Codex.
+Run this in your terminal. The sign-in opens in your browser. If it doesn’t, run `codex mcp login spriteai`.
 
 ```bash
-codex mcp add spriteai --url https://spriteai.io/api/mcp --bearer-token-env-var SPRITEAI_API_KEY
+codex mcp add spriteai --url https://spriteai.io/api/mcp
 ```
+
+If you prefer an API key, set `SPRITEAI_KEY` in your local environment before starting Codex and add `--bearer-token-env-var SPRITEAI_KEY` to the command. A key turns browser sign-in off.
 
 ### VS Code (Copilot agent mode)
 
