@@ -185,7 +185,7 @@ Try the [CC0 Pixel Wren ZIP](https://spriteai.io/free/packs/pixel-wren.zip) befo
 
 Download the [free character sheets](https://spriteai.io/free-sprite-sheets) and open the Pixel Wren pack. Copy the eight-frame walk PNG into your Godot project. Add an `AnimatedSprite2D` node, create a `SpriteFrames` resource, then choose **Add frames from a sprite sheet**. Set 8 columns, 1 row, select the eight cells from left to right and play the loop at 10 fps. You should see an 800 ms walk cycle. This import uses no generation credits.
 
-## 9 free browser tools
+## 10 free browser tools
 
 These tools run locally without sign-in or watermarks. Choose one to work on a file without sending it to the hosted server.
 
@@ -200,6 +200,7 @@ These tools run locally without sign-in or watermarks. Choose one to work on a f
 | Light a sprite | [Normal Map Generator](https://spriteai.io/normal-map-generator) | Generate OpenGL or DirectX normals, height and ambient occlusion maps. |
 | Unpack an animation | [GIF to Sprite Sheet](https://spriteai.io/gif-to-sprite) | Extract frames from GIF, WebP or APNG. |
 | Sample a clip | [Video to Sprite Sheet](https://spriteai.io/video-to-sprite-sheet) | Select frames from a video and remove a green screen. |
+| Match a walk speed | [Walk Cycle Speed Calculator](https://spriteai.io/walk-cycle-speed-calculator) | Find the movement speed that stops foot sliding, then copy the Godot, Unity or Phaser code. |
 
 ## Which SpriteAI is this?
 
