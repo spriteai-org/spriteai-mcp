@@ -126,13 +126,28 @@ Character consistency: each character keeps its looks, approved direction views 
 
 ## Tools
 
-The hosted server exposes **33 tools**. If a frame repair changes a pose you wanted to keep, call `use_version` to switch the clip back before previewing or exporting it. This is a free write that preserves the other versions.
+The hosted server exposes **39 tools**. If a frame repair changes a pose you wanted to keep, call `use_version` to switch the clip back before previewing or exporting it. This is a free write that preserves the other versions.
 
-**Free (no credits):** `list_options`, `list_styles`, `estimate_cost`, `estimate_batch`, `get_account`, `list_characters`, `get_character`, `upload_character`, `request_upload_url`, `approve_view`, `list_motions`, `create_motion`, `get_animation`, `use_version`, `export_sheet`, `save_to_project`, `list_items`, `export_world_asset`, `get_job`, `list_jobs`, `get_batch`
+**Free (no credits):** `list_options`, `list_styles`, `estimate_cost`, `estimate_batch`, `get_account`, `list_characters`, `get_character`, `upload_character`, `request_upload_url`, `approve_view`, `list_motions`, `create_motion`, `get_animation`, `use_version`, `export_sheet`, `save_to_project`, `list_items`, `export_world_asset`, `get_job`, `list_jobs`, `get_batch`, `pixelize`, `slice_sheet`
 
-**Credits (quote first):** `create_character`, `add_look`, `make_views`, `animate`, `fix_frame`, `create_items`, `create_tileset`, `create_texture`, `create_background`, `create_ui_kit`, `start_batch`, `resume_batch`
+**Credits (quote first):** `create_character`, `add_look`, `make_views`, `animate`, `fix_frame`, `create_items`, `create_tileset`, `create_texture`, `create_background`, `create_ui_kit`, `start_batch`, `resume_batch`, `generate_freeform`, `edit_image`, `masked_edit`, `remove_bg`
 
 Check `get_account`, `list_options` and `list_characters` first. Quote each paid step, including direction preparation, then use the approved limit for that step. Review new views with `approve_view` and recheck the animation quote. Poll `get_job` before using `export_sheet`. Free writes can still change a project. API and MCP exports have a separate daily allowance.
+
+## Pictures and edits
+
+Start with the original file. For a finished atlas, splitting the existing cells preserves the artist’s exact pixels. For a new design, ask for a quote first.
+
+| Task | MCP tool | Cost |
+| --- | --- | --- |
+| Convert an image to a pixel grid | `pixelize` | Always free (0 credits) |
+| Cut a sheet into PNGs by grid or rectangles | `slice_sheet` | Always free (0 credits) |
+| Draw a new picture from a prompt | `generate_freeform` | Quote with `estimate_cost` |
+| Edit the first image using optional reference images | `edit_image` | Quote with `estimate_cost` |
+| Change an area selected by a PNG mask | `masked_edit` | Quote with `estimate_cost` |
+| Isolate the subject on a transparent background | `remove_bg` | Quote with `estimate_cost` |
+
+Even free MCP edits write to the workspace. Get permission to upload or change files, and use a unique `operation_id` for each new write.
 
 ## Prices (credits)
 
@@ -165,6 +180,22 @@ Try the [CC0 Pixel Wren ZIP](https://spriteai.io/free/packs/pixel-wren.zip) befo
 ### Import a walk cycle in Godot 4
 
 Download the [free character sheets](https://spriteai.io/free-sprite-sheets) and open the Pixel Wren pack. Copy the eight-frame walk PNG into your Godot project. Add an `AnimatedSprite2D` node, create a `SpriteFrames` resource, then choose **Add frames from a sprite sheet**. Set 8 columns, 1 row, select the eight cells from left to right and play the loop at 10 fps. You should see an 800 ms walk cycle. This import uses no generation credits.
+
+## 9 free browser tools
+
+These tools run locally without sign-in or watermarks. Choose one to work on a file without sending it to the hosted server.
+
+| Task | Tool | Result |
+| --- | --- | --- |
+| Draw or animate | [Pixel Art Editor](https://spriteai.io/pixel-editor) | Edit layers and frames, then save a native `.aseprite` file. |
+| Split an atlas | [Sprite Sheet Slicer](https://spriteai.io/sprite-sheet-slicer) | Extract frames from a grid, detected cells or atlas data. |
+| Pack frames | [Sprite Sheet Maker](https://spriteai.io/sprite-sheet-maker) | Align feet across frames and export a sheet with JSON. |
+| Scale a sheet | [Pixel Art Resizer](https://spriteai.io/pixel-art-resizer) | Resize on an integer grid and update atlas coordinates. |
+| Convert artwork | [Image to Pixel Art](https://spriteai.io/image-to-pixel-art) | Reduce an image to a pixel grid with a limited palette. |
+| Make game text | [Pixel Font Generator](https://spriteai.io/pixel-font-generator) | Export title art or a bitmap font for your engine. |
+| Light a sprite | [Normal Map Generator](https://spriteai.io/normal-map-generator) | Generate OpenGL or DirectX normals, height and ambient occlusion maps. |
+| Unpack an animation | [GIF to Sprite Sheet](https://spriteai.io/gif-to-sprite) | Extract frames from GIF, WebP or APNG. |
+| Sample a clip | [Video to Sprite Sheet](https://spriteai.io/video-to-sprite-sheet) | Select frames from a video and remove a green screen. |
 
 ## Which SpriteAI is this?
 
